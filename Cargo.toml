@@ -17,6 +17,7 @@ claxon = "0.4"
 mp3lame-encoder = "0.2"
 opus-pure = "0.2.1"
 rubato = "5.0"
+symphonia = { version = "0.5", default-features = false, features = ["isomp4", "aac", "alac", "ogg", "vorbis", "aiff", "pcm", "adpcm", "mkv"] }
 
 # Keep FDK optional at scaffold stage; enable with --features aac-fdk
 fdk-aac = { version = "0.8", optional = true }

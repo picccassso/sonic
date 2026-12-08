@@ -6,6 +6,7 @@ use minimp3::{Decoder, Error as Mp3Error};
 
 use crate::{
     audio::{
+        decode,
         detect::{self, InputFormat},
         metadata,
     },
@@ -30,6 +31,7 @@ pub fn probe(input: &[u8]) -> Result<AudioInfo, TranscodeError> {
         InputFormat::Mp3 => probe_mp3(input),
         InputFormat::Wav => probe_wav(input),
         InputFormat::Flac => probe_flac(input),
+        other => decode::probe_bytes(input, other),
     }
 }
 

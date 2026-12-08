@@ -226,7 +226,12 @@ fn collect_jobs_inner(
 fn is_supported_audio_path(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
-        .map(|ext| matches!(ext.to_ascii_lowercase().as_str(), "mp3" | "wav" | "flac"))
+        .map(|ext| {
+            matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "mp3" | "wav" | "flac" | "m4a" | "mp4" | "alac" | "aac" | "ogg" | "opus" | "aiff" | "aif"
+            )
+        })
         .unwrap_or(false)
 }
 

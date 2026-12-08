@@ -32,10 +32,20 @@ extern "C" {
 #define SONIC_INPUT_MP3 0
 #define SONIC_INPUT_WAV 1
 #define SONIC_INPUT_FLAC 2
+#define SONIC_INPUT_M4A 3
+#define SONIC_INPUT_AAC 4
+#define SONIC_INPUT_OGG 5
+#define SONIC_INPUT_OPUS 6
+#define SONIC_INPUT_AIFF 7
 
 #define SONIC_CAP_INPUT_MP3 (1u << 0)
 #define SONIC_CAP_INPUT_WAV (1u << 1)
 #define SONIC_CAP_INPUT_FLAC (1u << 2)
+#define SONIC_CAP_INPUT_M4A (1u << 3)
+#define SONIC_CAP_INPUT_AAC (1u << 4)
+#define SONIC_CAP_INPUT_OGG (1u << 5)
+#define SONIC_CAP_INPUT_OPUS (1u << 6)
+#define SONIC_CAP_INPUT_AIFF (1u << 7)
 #define SONIC_CAP_OUTPUT_AAC (1u << 8)
 #define SONIC_CAP_OUTPUT_MP3 (1u << 9)
 #define SONIC_CAP_OUTPUT_M4A (1u << 10)

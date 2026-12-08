@@ -14,6 +14,7 @@ use mp3lame_encoder::{
 
 use crate::{
     audio::{
+        decode,
         detect::{self, InputFormat},
         m4a,
         metadata::{self, AudioMetadata},
@@ -81,30 +82,25 @@ impl Transcoder {
         }
 
         let input_format = detect::detect_format(input)?;
-        let metadata = match input_format {
-            InputFormat::Mp3
-                if matches!(
-                    output_format,
-                    OutputFormat::Aac | OutputFormat::Mp3 | OutputFormat::Opus
-                ) =>
-            {
-                metadata::extract_mp3_metadata(input)
+        let metadata = if matches!(
+            output_format,
+            OutputFormat::Aac | OutputFormat::Mp3 | OutputFormat::Opus
+        ) {
+            match input_format {
+                InputFormat::Mp3 => metadata::extract_mp3_metadata(input),
+                InputFormat::Flac => metadata::extract_flac_metadata(input),
+                InputFormat::Wav => None,
+                other => decode::extract_metadata_from_bytes(input, other),
             }
-            InputFormat::Flac
-                if matches!(
-                    output_format,
-                    OutputFormat::Aac | OutputFormat::Mp3 | OutputFormat::Opus
-                ) =>
-            {
-                metadata::extract_flac_metadata(input)
-            }
-            _ => None,
+        } else {
+            None
         };
 
         let pcm = match input_format {
             InputFormat::Mp3 => self.decode_mp3(input)?,
             InputFormat::Wav => self.decode_wav(input)?,
             InputFormat::Flac => self.decode_flac(input)?,
+            other => decode::decode_to_pcm(input, other)?,
         };
 
         let mut output = match output_format {
@@ -136,24 +132,18 @@ impl Transcoder {
         }
 
         let input_format = detect::detect_format_from_path(input_path)?;
-        let metadata = match input_format {
-            InputFormat::Mp3
-                if matches!(
-                    output_format,
-                    OutputFormat::Aac | OutputFormat::Mp3 | OutputFormat::Opus
-                ) =>
-            {
-                metadata::extract_mp3_metadata_from_path(input_path)
+        let metadata = if matches!(
+            output_format,
+            OutputFormat::Aac | OutputFormat::Mp3 | OutputFormat::Opus
+        ) {
+            match input_format {
+                InputFormat::Mp3 => metadata::extract_mp3_metadata_from_path(input_path),
+                InputFormat::Flac => metadata::extract_flac_metadata_from_path(input_path),
+                InputFormat::Wav => None,
+                other => decode::extract_metadata_from_path(input_path, other),
             }
-            InputFormat::Flac
-                if matches!(
-                    output_format,
-                    OutputFormat::Aac | OutputFormat::Mp3 | OutputFormat::Opus
-                ) =>
-            {
-                metadata::extract_flac_metadata_from_path(input_path)
-            }
-            _ => None,
+        } else {
+            None
         };
 
         let output = File::create(output_path).map_err(|err| {
@@ -1159,6 +1149,7 @@ fn stream_file_pcm(
             }
             Ok(())
         }
+        other => decode::stream_file_pcm(input_path, other, &mut on_chunk),
     }
 }
 

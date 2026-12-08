@@ -119,6 +119,11 @@ fn input_format_code(input_format: InputFormat) -> u32 {
         InputFormat::Mp3 => SONIC_INPUT_MP3,
         InputFormat::Wav => SONIC_INPUT_WAV,
         InputFormat::Flac => SONIC_INPUT_FLAC,
+        InputFormat::M4a => SONIC_INPUT_M4A,
+        InputFormat::Aac => SONIC_INPUT_AAC,
+        InputFormat::Ogg => SONIC_INPUT_OGG,
+        InputFormat::Opus => SONIC_INPUT_OPUS,
+        InputFormat::Aiff => SONIC_INPUT_AIFF,
     }
 }
 

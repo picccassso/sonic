@@ -1,3 +1,4 @@
+pub mod decode;
 pub mod detect;
 pub mod m4a;
 pub mod metadata;

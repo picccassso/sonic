@@ -5,7 +5,7 @@ pub enum TranscodeError {
     #[error("empty request body")]
     EmptyBody,
 
-    #[error("unsupported input format; expected MP3, WAV, or FLAC")]
+    #[error("unsupported input format; expected MP3, WAV, FLAC, M4A/MP4, AAC, OGG, Opus, or AIFF")]
     UnsupportedFormat,
 
     #[error("invalid preset '{0}'; expected one of: LOW, MEDIUM, HIGH, VERY_HIGH")]

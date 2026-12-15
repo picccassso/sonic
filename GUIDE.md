@@ -5,7 +5,11 @@ Sonic is designed to be embedded through a small C ABI. The Rust code builds a s
 ## Build Sonic
 
 ```bash
+# With AAC/M4A encoding (fdk-aac)
 cargo build --release --features aac-fdk --lib
+
+# Without fdk-aac (MP3 and Opus outputs only)
+cargo build --release --lib
 ```
 
 Output library names:
@@ -14,11 +18,15 @@ Output library names:
 - Linux: `target/release/libsonic_transcoder.so`
 - Windows: `target/release/sonic_transcoder.dll`
 
-Include the public header:
+Include the public header ([`include/sonic_ffi.h`](include/sonic_ffi.h)):
 
 ```c
 #include "include/sonic_ffi.h"
 ```
+
+Supported input formats (`SONIC_INPUT_*`): `MP3`, `WAV`, `FLAC`, `M4A` (AAC/ALAC), `AAC` (ADTS), `OGG` (Vorbis), `Opus` (Ogg Opus), and `AIFF` (mono/stereo).  
+Supported output formats (`SONIC_OUTPUT_*`): `AAC` (`0`), `MP3` (`1`), `M4A` (`2`), `Opus` (`3`).  
+Presets (`SONIC_PRESET_*`): `LOW` (`0`, 64 kbps), `MEDIUM` (`1`, 128 kbps), `HIGH` (`2`, 192 kbps), `VERY_HIGH` (`3`, 320 kbps).
 
 ## Recommended C API
 
@@ -374,5 +382,6 @@ Host apps should:
 
 ## Existing Examples
 
-- `examples/c/transcode_file.c`
-- `examples/c/probe_and_transcode_buffer.c`
+- [`examples/c/transcode_file.c`](examples/c/transcode_file.c)
+- [`examples/c/probe_and_transcode_buffer.c`](examples/c/probe_and_transcode_buffer.c)
+- [`examples/c/transcode_directory.c`](examples/c/transcode_directory.c)

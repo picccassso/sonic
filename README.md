@@ -1,12 +1,12 @@
 # Sonic
 
-Sonic is an embedded Rust audio transcoder for apps that need fast local `MP3`/`WAV`/`FLAC` to `Opus`/`AAC`/`M4A`/`MP3` conversion without shelling out to FFmpeg.
+Sonic is an embedded Rust audio transcoder for apps that need fast local audio conversion (`MP3`, `WAV`, `FLAC`, `M4A`/`ALAC`, `AAC`, `OGG`, `Opus`, `AIFF`) to `Opus`, `AAC`, `M4A`, or `MP3` without shelling out to FFmpeg.
 
-It is built as a small library with a stable C ABI, so desktop, mobile, server, and headless apps can link it directly. There is no HTTP service, daemon, media server, or external process involved.
+It is built as a small library with a stable C ABI (currently ABI v4), so desktop, mobile, server, and headless apps can link it directly. There is no HTTP service, daemon, media server, or external process involved. See [GUIDE.md](GUIDE.md) for host-language integration examples.
 
 ## What It Does
 
-- Input: `MP3`, `WAV`, `FLAC`
+- Input: `MP3`, `WAV`, `FLAC`, `M4A` (AAC/ALAC), `AAC` (ADTS), `OGG` (Vorbis), `Opus` (Ogg Opus), and `AIFF` (mono/stereo)
 - Output: `Opus` (`.opus` / Ogg container), `AAC` (ADTS), `M4A`, or `MP3`
 - Presets:
   - `LOW` = `64 kbps`
@@ -15,13 +15,13 @@ It is built as a small library with a stable C ABI, so desktop, mobile, server, 
   - `VERY_HIGH` = `320 kbps`
 - Automatic high-fidelity resampling to 48 kHz (via FFT sinc interpolation) for Opus
 - Vorbis comments metadata preservation when writing `.opus`
+- ID3 metadata and artwork preservation when writing `MP3` or ADTS `AAC`
 - Custom bitrate APIs for callers that need an exact target bitrate
 - Options-based `SonicTranscodeOptions` and `SonicBuffer` APIs for easier host integration
 - Probe API for format, sample rate, channels, duration, bit depth, and metadata/artwork presence
-- Basic MP3 ID3 metadata/artwork preservation when writing MP3 or ADTS AAC
-- Capability reporting for the current build
+- Compile-time capability reporting (`sonic_get_capabilities`) and ABI version check (`sonic_ffi_abi_version`)
 - FFI API for desktop/headless builds on macOS, Linux, and Windows
-- Directory batch API with configurable workers for library-scale transcoding
+- Directory batch API with configurable workers for library-scale transcoding (scans `.mp3`, `.wav`, `.flac`, `.m4a`, `.mp4`, `.alac`, `.aac`, `.ogg`, `.opus`, `.aiff`, `.aif`)
 
 
 ## Non-Goals
@@ -42,7 +42,17 @@ The current format scope is deliberate: common music-library inputs and practica
 1. Build the shared library:
 
 ```bash
+# Full build (includes AAC and M4A encoding via fdk-aac)
 cargo build --release --features aac-fdk --lib
+
+# Without fdk-aac (MP3 and Opus outputs only)
+cargo build --release --lib
+```
+
+Run tests:
+
+```bash
+cargo test --features aac-fdk
 ```
 
 2. Use the generated library:
@@ -51,7 +61,7 @@ cargo build --release --features aac-fdk --lib
 - Windows: `target/release/sonic_transcoder.dll`
 
 3. Include the C header in your host app:
-- `include/sonic_ffi.h`
+- [`include/sonic_ffi.h`](include/sonic_ffi.h)
 
 ## Compile C Examples
 
@@ -144,17 +154,18 @@ BUILD_AAC=0 VERSION=0.1.0 scripts/build-linux-arm64-docker.sh
 - `sonic_get_capabilities()`
 - `sonic_transcode_mp3_to_aac(...)` (compat helper)
 - `sonic_transcode_mp3_file_to_aac_file(...)` (compat helper)
-- `sonic_free_buffer(...)`
+- `sonic_free_buffer(...)` (for legacy `out_data_ptr`/`len`/`cap` APIs)
+- `sonic_free_output_buffer(...)` (for `SonicBuffer` returned by `sonic_transcode`)
 - `sonic_free_c_string(...)`
 - `sonic_ffi_abi_version()`
 
 ## Notes
 
-- AAC encoding requires building with `--features aac-fdk`.
-- `M4A` output also requires `--features aac-fdk` because it wraps Sonic's AAC encoder output.
-- Buffers returned by Sonic must be freed with `sonic_free_buffer`.
+- `AAC` and `M4A` encoding require building with `--features aac-fdk`. `Opus` and `MP3` encoding work in default builds without `aac-fdk`.
+- Buffers returned by legacy pointer APIs must be freed with `sonic_free_buffer`.
 - `SonicBuffer` values returned by `sonic_transcode` must be freed with `sonic_free_output_buffer`.
 - Error strings returned by Sonic must be freed with `sonic_free_c_string`.
+- An optional benchmark binary (`src/bin/bench_compare.rs`) compares Sonic against local `ffmpeg`: `cargo run --release --features aac-fdk --bin bench_compare -- "/path/to/Music" 20`.
 
 ## Batch Transcoding
 
@@ -212,4 +223,4 @@ if (status == SONIC_STATUS_OK) {
 
 ## License
 
-Sonic is licensed under the MIT License. See `LICENSE.md`.
+Sonic is licensed under the MIT License. See [LICENSE.md](LICENSE.md).
